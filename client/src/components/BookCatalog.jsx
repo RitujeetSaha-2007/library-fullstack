@@ -21,6 +21,7 @@ export function BookCatalog({
   const [publishedYear, setPublishedYear] = useState('2024')
   const [totalCopies, setTotalCopies] = useState('3')
   const [formError, setFormError] = useState('')
+  const [borrowingId, setBorrowingId] = useState('')
 
   const isLibrarian = userRole === 'librarian'
 
@@ -45,16 +46,51 @@ export function BookCatalog({
     }
   }
 
+  async function handleBorrowClick(book) {
+    setBorrowingId(book.id)
+    try {
+      await onBorrow(book)
+    } finally {
+      setBorrowingId('')
+    }
+  }
+
   return (
     <section aria-label="Library book catalog">
       <div className="toolbar">
-        <input
-          type="search"
-          className="search-input"
-          placeholder="Search books by title, author, ISBN, or category..."
-          value={search}
-          onChange={(e) => onSearchChange(e.target.value)}
-        />
+        <div className="search-input-wrap">
+          <svg
+            className="search-icon"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            type="text"
+            className="search-input"
+            placeholder="Search books by title, author, ISBN, or category..."
+            value={search}
+            onChange={(e) => onSearchChange(e.target.value)}
+            aria-label="Search books"
+          />
+          {search ? (
+            <button
+              type="button"
+              className="search-clear-btn"
+              onClick={() => onSearchChange('')}
+              aria-label="Clear search"
+            >
+              &times;
+            </button>
+          ) : null}
+        </div>
 
         <select
           aria-label="Filter by category"
@@ -73,7 +109,7 @@ export function BookCatalog({
         {isLibrarian ? (
           <button
             type="button"
-            className="btn-primary"
+            className="btn-shimmer-cta btn-compact"
             onClick={() => setShowAddForm((prev) => !prev)}
           >
             {showAddForm ? 'Close Form' : '+ Add Book'}
@@ -82,7 +118,7 @@ export function BookCatalog({
       </div>
 
       {isLibrarian && showAddForm ? (
-        <form className="add-book-card" onSubmit={handleCreate}>
+        <form className="add-book-card glass-card" onSubmit={handleCreate}>
           <h2>Add New Book (Librarian Only)</h2>
           <div className="add-book-grid">
             <input
@@ -126,69 +162,89 @@ export function BookCatalog({
             />
           </div>
           {formError ? <p className="error-text">{formError}</p> : null}
-          <button type="submit" className="btn-primary">
-            Save Book to MongoDB
+          <button type="submit" className="btn-shimmer-cta btn-compact">
+            Save Book
           </button>
         </form>
       ) : null}
 
       {books.length === 0 ? (
-        <div className="empty-state">
+        <div className="empty-state glass-card">
           No books matched your search. Try clearing the filters.
         </div>
       ) : (
         <div className="book-grid">
-          {books.map((book) => (
-            <article key={book.id} className="book-card">
-              <div className="book-card-top">
-                <span className="pill">{book.category}</span>
-                <span
-                  className={`avail-pill ${
-                    book.availableCopies > 0 ? 'is-ok' : 'is-out'
-                  }`}
-                >
-                  {book.availableCopies} / {book.totalCopies} available
-                </span>
-              </div>
+          {books.map((book, idx) => {
+            const isBorrowing = borrowingId === book.id
+            return (
+              <article
+                key={book.id}
+                className="book-card glass-card stagger-card"
+                style={{ animationDelay: `${Math.min(idx, 12) * 45}ms` }}
+              >
+                <div className="book-accent-line" aria-hidden="true" />
+                <div className="book-card-top">
+                  <span className="pill">{book.category}</span>
+                  <span
+                    className={`avail-pill ${
+                      book.availableCopies > 0 ? 'is-ok' : 'is-out'
+                    }`}
+                  >
+                    {book.availableCopies > 0 ? (
+                      <span className="live-dot" aria-hidden="true" />
+                    ) : null}
+                    {book.availableCopies} / {book.totalCopies} available
+                  </span>
+                </div>
 
-              <h3>{book.title}</h3>
-              <p className="book-author">
-                {book.author} • {book.publishedYear}
-              </p>
-              <p className="book-isbn">ISBN: {book.isbn}</p>
+                <h3>{book.title}</h3>
+                <p className="book-author">
+                  {book.author} &bull; {book.publishedYear}
+                </p>
+                <p className="book-isbn">ISBN: {book.isbn}</p>
 
-              <div className="book-actions">
-                <button
-                  type="button"
-                  className="btn-primary"
-                  disabled={book.availableCopies < 1}
-                  onClick={() => onBorrow(book)}
-                >
-                  {book.availableCopies > 0 ? 'Borrow Book' : 'Out of Stock'}
-                </button>
+                <div className="book-actions">
+                  <button
+                    type="button"
+                    className="btn-shimmer-cta btn-borrow"
+                    disabled={book.availableCopies < 1 || isBorrowing}
+                    onClick={() => handleBorrowClick(book)}
+                  >
+                    {isBorrowing ? (
+                      <span className="cta-loading">
+                        <span className="btn-spinner" aria-hidden="true" />
+                        Borrowing...
+                      </span>
+                    ) : book.availableCopies > 0 ? (
+                      'Borrow Book'
+                    ) : (
+                      'Out of Stock'
+                    )}
+                  </button>
 
-                {isLibrarian ? (
-                  <>
-                    <button
-                      type="button"
-                      className="btn-ghost"
-                      onClick={() => onAddCopy(book)}
-                      title="Add 1 copy"
-                    >
-                      +1 Copy
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-danger"
-                      onClick={() => onDeleteBook(book)}
-                    >
-                      Delete
-                    </button>
-                  </>
-                ) : null}
-              </div>
-            </article>
-          ))}
+                  {isLibrarian ? (
+                    <>
+                      <button
+                        type="button"
+                        className="btn-ghost"
+                        onClick={() => onAddCopy(book)}
+                        title="Add 1 copy"
+                      >
+                        +1 Copy
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-danger"
+                        onClick={() => onDeleteBook(book)}
+                      >
+                        Delete
+                      </button>
+                    </>
+                  ) : null}
+                </div>
+              </article>
+            )
+          })}
         </div>
       )}
     </section>

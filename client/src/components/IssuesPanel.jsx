@@ -2,13 +2,17 @@ export function IssuesPanel({ issues, userRole, onReturnIssue }) {
   return (
     <section aria-label="Borrowed books and issues">
       {issues.length === 0 ? (
-        <div className="empty-state">
+        <div className="empty-state glass-card">
           No active or past book issues found for your account.
         </div>
       ) : (
         <div className="issues-list">
-          {issues.map((issue) => (
-            <article key={issue.id} className="issue-card">
+          {issues.map((issue, idx) => (
+            <article
+              key={issue.id}
+              className="issue-card glass-card stagger-card"
+              style={{ animationDelay: `${Math.min(idx, 12) * 45}ms` }}
+            >
               <div className="issue-main">
                 <div className="issue-badges">
                   <span
@@ -40,7 +44,7 @@ export function IssuesPanel({ issues, userRole, onReturnIssue }) {
               {issue.status === 'issued' ? (
                 <button
                   type="button"
-                  className="btn-primary"
+                  className="btn-shimmer-cta btn-compact"
                   onClick={() => onReturnIssue(issue)}
                 >
                   Return Book

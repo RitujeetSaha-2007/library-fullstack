@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react'
 import { libraryApi } from '../api/libraryApi'
+import { AmbientBackground } from './AmbientBackground'
+import { ThemeToggle } from './ThemeToggle'
 
-export function AuthPanel({ onAuthenticated }) {
+export function AuthPanel({ onAuthenticated, theme, onToggleTheme }) {
   const [mode, setMode] = useState('login')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -60,24 +62,18 @@ export function AuthPanel({ onAuthenticated }) {
 
   return (
     <div className="auth-shell">
-      <div className="auth-bg-grid" aria-hidden="true" />
-      <div className="auth-orb auth-orb-1" aria-hidden="true" />
-      <div className="auth-orb auth-orb-2" aria-hidden="true" />
-      <div className="auth-orb auth-orb-3" aria-hidden="true" />
+      <AmbientBackground />
 
-      <div className="auth-particles" aria-hidden="true">
-        <span className="particle p1" />
-        <span className="particle p2" />
-        <span className="particle p3" />
-        <span className="particle p4" />
+      <div className="auth-theme-corner">
+        <ThemeToggle theme={theme} onToggle={onToggleTheme} />
       </div>
 
       <div
         ref={cardRef}
-        className="auth-card"
+        className="auth-card glass-card"
         onMouseMove={handleMouseMove}
       >
-        <div className="auth-card-glow" aria-hidden="true" />
+        <div className="card-spotlight" aria-hidden="true" />
 
         <div className="auth-card-content">
           <span className="eyebrow auth-stagger s1">
@@ -93,7 +89,7 @@ export function AuthPanel({ onAuthenticated }) {
           </p>
 
           <div
-            className="auth-segmented auth-stagger s4"
+            className="segmented-control auth-stagger s4"
             role="tablist"
             aria-label="Authentication mode"
           >
@@ -216,19 +212,19 @@ export function AuthPanel({ onAuthenticated }) {
             </div>
 
             {error ? (
-              <p className="error-text auth-error" role="alert">
+              <p className="error-text" role="alert">
                 {error}
               </p>
             ) : null}
 
             <button
               type="submit"
-              className="btn-auth-cta"
+              className="btn-shimmer-cta"
               disabled={submitting}
             >
               {submitting ? (
                 <span className="cta-loading">
-                  <span className="auth-spinner" aria-hidden="true" />
+                  <span className="btn-spinner" aria-hidden="true" />
                   Authenticating...
                 </span>
               ) : mode === 'login' ? (
