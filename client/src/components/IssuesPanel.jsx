@@ -1,0 +1,55 @@
+export function IssuesPanel({ issues, userRole, onReturnIssue }) {
+  return (
+    <section aria-label="Borrowed books and issues">
+      {issues.length === 0 ? (
+        <div className="empty-state">
+          No active or past book issues found for your account.
+        </div>
+      ) : (
+        <div className="issues-list">
+          {issues.map((issue) => (
+            <article key={issue.id} className="issue-card">
+              <div className="issue-main">
+                <div className="issue-badges">
+                  <span
+                    className={`avail-pill ${
+                      issue.status === 'returned'
+                        ? 'is-ok'
+                        : issue.overdue
+                          ? 'is-out'
+                          : 'is-warn'
+                    }`}
+                  >
+                    {issue.status === 'returned'
+                      ? 'Returned'
+                      : issue.overdue
+                        ? `Overdue (₹${issue.fineAmount} fine)`
+                        : 'Issued'}
+                  </span>
+                  <span className="issue-due">Due: {issue.dueDate}</span>
+                </div>
+
+                <h3>{issue.bookTitle}</h3>
+                <p className="issue-meta">
+                  {userRole === 'librarian'
+                    ? `Borrower: ${issue.studentName} (${issue.studentId})`
+                    : `Student ID: ${issue.studentId}`}
+                </p>
+              </div>
+
+              {issue.status === 'issued' ? (
+                <button
+                  type="button"
+                  className="btn-primary"
+                  onClick={() => onReturnIssue(issue)}
+                >
+                  Return Book
+                </button>
+              ) : null}
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
+  )
+}
