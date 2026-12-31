@@ -3,7 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import express from 'express'
 import cors from 'cors'
-import { connectDatabase, isMongoConnected, memoryStore } from './config/db.js'
+import { connectDatabase, getDbStatus, isMongoConnected, memoryStore } from './config/db.js'
 import { Book } from './models/Book.js'
 import { Issue } from './models/Issue.js'
 import authRoutes from './routes/authRoutes.js'
@@ -29,9 +29,12 @@ export function createApp() {
   })
 
   app.get('/api/health', (_req, res) => {
+    const dbStatus = getDbStatus()
     res.status(200).json({
       status: 'ok',
-      database: isMongoConnected() ? 'mongodb' : 'memory-fallback',
+      database: dbStatus.mode,
+      mongoConfigured: dbStatus.hasUri,
+      mongoError: dbStatus.error,
       timestamp: new Date().toISOString(),
     })
   })

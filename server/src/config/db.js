@@ -54,6 +54,15 @@ const INITIAL_BOOKS = [
 
 let dbMode = 'memory'
 let memorySeeded = false
+let lastDbError = null
+
+export function getDbStatus() {
+  return {
+    mode: isMongoConnected() ? 'mongodb' : dbMode,
+    hasUri: Boolean(process.env.MONGODB_URI),
+    error: lastDbError,
+  }
+}
 
 export const memoryStore = {
   users: [],
@@ -187,11 +196,13 @@ export async function connectDatabase() {
   }
 
   try {
-    await mongoose.connect(uri, { serverSelectionTimeoutMS: 5000 })
+    await mongoose.connect(uri, { serverSelectionTimeoutMS: 8000 })
     dbMode = 'mongodb'
+    lastDbError = null
     await seedMongo()
     return { mode: 'mongodb' }
   } catch (err) {
+    lastDbError = err.message
     if (process.env.NODE_ENV !== 'test') {
       console.warn('MongoDB unavailable, using in-memory fallback:', err.message)
     }
