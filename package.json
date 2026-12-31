@@ -1,0 +1,33 @@
+{
+  "name": "library-fullstack",
+  "version": "1.0.0",
+  "description": "Full-stack College Library Portal with React, Express, MongoDB (Mongoose), hashed password auth, and role-based access control",
+  "main": "server/src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server/src/server.js",
+    "dev": "node --watch server/src/server.js",
+    "client:dev": "npm --prefix client run dev",
+    "client:build": "npm --prefix client run build",
+    "build": "npm --prefix client install && npm --prefix client run build",
+    "test": "node --test server/tests/*.test.js"
+  },
+  "keywords": [
+    "react",
+    "express",
+    "mongodb",
+    "mongoose",
+    "jwt",
+    "rbac"
+  ],
+  "author": "Ritujeet Saha",
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.0.2"
+  }
+}
