@@ -129,5 +129,23 @@ describe('Library Full-Stack API & Auth', () => {
     assert.equal(returnRes.status, 200)
     const returned = await returnRes.json()
     assert.equal(returned.data.status, 'returned')
+
+    const reserveRes = await fetch(
+      `${baseUrl}/api/books/${createdBookId}/reserve`,
+      {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${studentToken}` },
+      },
+    )
+    assert.equal(reserveRes.status, 201)
+
+    const dupReserve = await fetch(
+      `${baseUrl}/api/books/${createdBookId}/reserve`,
+      {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${studentToken}` },
+      },
+    )
+    assert.equal(dupReserve.status, 409)
   })
 })

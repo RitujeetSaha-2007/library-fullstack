@@ -45,7 +45,20 @@ export async function listIssues(req, res) {
     )
   }
 
-  return res.status(200).json({ data: items })
+  const activeCount = items.filter((i) => i.status === 'issued').length
+  const totalPendingFine = items
+    .filter((i) => i.status === 'issued')
+    .reduce((sum, i) => sum + i.fineAmount, 0)
+
+  return res.status(200).json({
+    data: items,
+    summary: {
+      activeCount,
+      maxAllowed: 3,
+      remainingQuota: Math.max(0, 3 - activeCount),
+      totalPendingFine,
+    },
+  })
 }
 
 export async function createIssue(req, res) {

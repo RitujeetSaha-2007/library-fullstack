@@ -208,3 +208,42 @@ export async function deleteBook(req, res) {
   const [removed] = memoryStore.books.splice(idx, 1)
   return res.status(200).json({ message: 'Book deleted', data: formatBook(removed) })
 }
+
+export async function reserveBook(req, res) {
+  const book = isMongoConnected()
+    ? await Book.findById(req.params.id)
+    : memoryStore.books.find((b) => String(b._id) === req.params.id)
+
+  if (!book) {
+    return res.status(404).json({ error: 'Not Found', message: 'Book not found' })
+  }
+
+  if (!Array.isArray(memoryStore.reservations)) {
+    memoryStore.reservations = []
+  }
+
+  const duplicate = memoryStore.reservations.some(
+    (r) => r.bookId === String(book._id) && r.userId === req.user.id,
+  )
+  if (duplicate) {
+    return res.status(409).json({
+      error: 'Conflict',
+      message: `You already have an active hold on "${book.title}"`,
+    })
+  }
+
+  const reservation = {
+    id: `res-${Date.now().toString(36)}`,
+    bookId: String(book._id),
+    bookTitle: book.title,
+    userId: req.user.id,
+    userName: req.user.name,
+    reservedAt: new Date().toISOString(),
+  }
+  memoryStore.reservations.push(reservation)
+
+  return res.status(201).json({
+    message: `Hold placed for "${book.title}"`,
+    data: reservation,
+  })
+}

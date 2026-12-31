@@ -68,6 +68,7 @@ export const memoryStore = {
   users: [],
   books: [],
   issues: [],
+  reservations: [],
 }
 
 export function isMongoConnected() {
@@ -107,6 +108,7 @@ export async function seedMemoryStore() {
     ...book,
     createdAt: new Date(Date.now() - idx * 60000).toISOString(),
   }))
+  memoryStore.reservations = []
 
   memoryStore.issues = [
     {
