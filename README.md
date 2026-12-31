@@ -2,6 +2,7 @@
 
 A full-stack library management application connecting a **React** frontend to an **Express + MongoDB (Mongoose)** REST API with **bcrypt-hashed password authentication**, **JWT sessions**, and **role-based access control (RBAC)** for **Students** and **Librarians**.
 
+- **Live Demo (Vercel):** https://library-fullstack-mu.vercel.app
 - **Repository:** https://github.com/RitujeetSaha-2007/library-fullstack
 
 ## Features
