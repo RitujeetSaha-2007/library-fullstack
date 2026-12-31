@@ -888,3 +888,19 @@
     display: none;
   }
 }
+
+.librarian-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.quota-banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  margin-bottom: 16px;
+}

@@ -80,6 +80,10 @@ export const libraryApi = {
     request(`/api/books/${id}`, {
       method: 'DELETE',
     }),
+  reserveBook: (id) =>
+    request(`/api/books/${id}/reserve`, {
+      method: 'POST',
+    }),
   listIssues: () => request('/api/issues'),
   issueBook: (payload) =>
     request('/api/issues', {

@@ -59,6 +59,7 @@ function App() {
   const [activeTab, setActiveTab] = useState('catalog')
   const [books, setBooks] = useState([])
   const [issues, setIssues] = useState([])
+  const [issueSummary, setIssueSummary] = useState(null)
   const [stats, setStats] = useState(null)
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('All')
@@ -98,6 +99,7 @@ function App() {
       ])
       setBooks(booksRes.data || [])
       setIssues(issuesRes.data || [])
+      setIssueSummary(issuesRes.summary || null)
       setStats(statsRes.data || null)
       setHasLoaded(true)
     } catch (err) {
@@ -135,6 +137,15 @@ function App() {
       await libraryApi.issueBook({ bookId: book.id })
       showToast(`Borrowed "${book.title}"`)
       await loadData()
+    } catch (err) {
+      showToast(err.message)
+    }
+  }
+
+  async function handleReserve(book) {
+    try {
+      const res = await libraryApi.reserveBook(book.id)
+      showToast(res.message || `Hold placed for "${book.title}"`)
     } catch (err) {
       showToast(err.message)
     }
@@ -322,6 +333,7 @@ function App() {
             onCategoryChange={setCategory}
             categories={categories}
             onBorrow={handleBorrow}
+            onReserve={handleReserve}
             onAddBook={handleAddBook}
             onAddCopy={handleAddCopy}
             onDeleteBook={handleDeleteBook}
@@ -329,6 +341,7 @@ function App() {
         ) : (
           <IssuesPanel
             issues={issues}
+            summary={issueSummary}
             userRole={session.user.role}
             onReturnIssue={handleReturnIssue}
           />

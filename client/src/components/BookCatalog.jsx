@@ -9,6 +9,7 @@ export function BookCatalog({
   onCategoryChange,
   categories,
   onBorrow,
+  onReserve,
   onAddBook,
   onAddCopy,
   onDeleteBook,
@@ -107,13 +108,37 @@ export function BookCatalog({
         </select>
 
         {isLibrarian ? (
-          <button
-            type="button"
-            className="btn-shimmer-cta btn-compact"
-            onClick={() => setShowAddForm((prev) => !prev)}
-          >
-            {showAddForm ? 'Close Form' : '+ Add Book'}
-          </button>
+          <div className="librarian-toolbar-actions">
+            <button
+              type="button"
+              className="btn-ghost"
+              onClick={() => {
+                const header = 'Title,Author,ISBN,Category,Year,Available,Total'
+                const rows = books.map(
+                  (b) =>
+                    `"${b.title.replace(/"/g, '""')}","${b.author.replace(/"/g, '""')}",${b.isbn},"${b.category}",${b.publishedYear},${b.availableCopies},${b.totalCopies}`,
+                )
+                const blob = new Blob([[header, ...rows].join('\n')], {
+                  type: 'text/csv;charset=utf-8;',
+                })
+                const url = URL.createObjectURL(blob)
+                const a = document.createElement('a')
+                a.href = url
+                a.download = 'campuslib-catalog.csv'
+                a.click()
+                URL.revokeObjectURL(url)
+              }}
+            >
+              Export CSV
+            </button>
+            <button
+              type="button"
+              className="btn-shimmer-cta btn-compact"
+              onClick={() => setShowAddForm((prev) => !prev)}
+            >
+              {showAddForm ? 'Close Form' : '+ Add Book'}
+            </button>
+          </div>
         ) : null}
       </div>
 
@@ -204,23 +229,32 @@ export function BookCatalog({
                 <p className="book-isbn">ISBN: {book.isbn}</p>
 
                 <div className="book-actions">
-                  <button
-                    type="button"
-                    className="btn-shimmer-cta btn-borrow"
-                    disabled={book.availableCopies < 1 || isBorrowing}
-                    onClick={() => handleBorrowClick(book)}
-                  >
-                    {isBorrowing ? (
-                      <span className="cta-loading">
-                        <span className="btn-spinner" aria-hidden="true" />
-                        Borrowing...
-                      </span>
-                    ) : book.availableCopies > 0 ? (
-                      'Borrow Book'
-                    ) : (
-                      'Out of Stock'
-                    )}
-                  </button>
+                  {book.availableCopies > 0 ? (
+                    <button
+                      type="button"
+                      className="btn-shimmer-cta btn-borrow"
+                      disabled={isBorrowing}
+                      onClick={() => handleBorrowClick(book)}
+                    >
+                      {isBorrowing ? (
+                        <span className="cta-loading">
+                          <span className="btn-spinner" aria-hidden="true" />
+                          Borrowing...
+                        </span>
+                      ) : (
+                        'Borrow Book'
+                      )}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn-ghost"
+                      style={{ flex: 1 }}
+                      onClick={() => onReserve(book)}
+                    >
+                      Place Hold
+                    </button>
+                  )}
 
                   {isLibrarian ? (
                     <>

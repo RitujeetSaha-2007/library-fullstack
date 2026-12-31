@@ -1,6 +1,28 @@
-export function IssuesPanel({ issues, userRole, onReturnIssue }) {
+export function IssuesPanel({ issues, summary, userRole, onReturnIssue }) {
   return (
     <section aria-label="Borrowed books and issues">
+      {summary ? (
+        <div className="quota-banner glass-card">
+          <div>
+            <strong>
+              {userRole === 'librarian' ? 'Library Active Issues' : 'Your Borrowing Quota'}
+            </strong>
+            <p className="issue-meta">
+              {userRole === 'librarian'
+                ? `${summary.activeCount} active loans across all students`
+                : `${summary.activeCount} of ${summary.maxAllowed} books borrowed (${summary.remainingQuota} remaining)`}
+            </p>
+          </div>
+          <span
+            className={`avail-pill ${
+              summary.totalPendingFine > 0 ? 'is-out' : 'is-ok'
+            }`}
+          >
+            Pending Fines: ₹{summary.totalPendingFine}
+          </span>
+        </div>
+      ) : null}
+
       {issues.length === 0 ? (
         <div className="empty-state glass-card">
           No active or past book issues found for your account.
