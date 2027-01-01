@@ -60,6 +60,24 @@ export function createApp() {
     })
   })
 
+  app.get('/api/stats/categories', async (_req, res) => {
+    const books = isMongoConnected() ? await Book.find().lean() : memoryStore.books
+    const map = new Map()
+    for (const book of books) {
+      const current = map.get(book.category) || {
+        category: book.category,
+        titlesCount: 0,
+        totalCopies: 0,
+        availableCopies: 0,
+      }
+      current.titlesCount += 1
+      current.totalCopies += book.totalCopies
+      current.availableCopies += book.availableCopies
+      map.set(book.category, current)
+    }
+    res.status(200).json({ data: Array.from(map.values()) })
+  })
+
   app.use('/api/auth', authRoutes)
   app.use('/api/books', booksRoutes)
   app.use('/api/issues', issuesRoutes)

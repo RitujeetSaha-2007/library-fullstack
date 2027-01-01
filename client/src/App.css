@@ -904,3 +904,21 @@
   padding: 14px 18px;
   margin-bottom: 16px;
 }
+
+.issue-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.issue-filter-pill {
+  flex: 0 0 auto;
+  padding: 0 14px;
+}
+
+.issue-filter-pill.is-active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
